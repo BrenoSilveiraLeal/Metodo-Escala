@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout seguro | Método Escala</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0a1a">
+<link rel="preload" href="assets/fonts/sora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/escala.css">
+<style>
+body{min-height:100vh}
+.top{height:72px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.secure{display:flex;align-items:center;gap:8px;color:var(--ok);font-size:.82rem}
+.co{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(20px,4vw,40px);padding-block:36px 60px;align-items:start}
+.co{padding-inline:var(--pad)}
+@media (max-width:560px){.secure .t{display:none}}
+.prog{display:flex;align-items:center;gap:10px;margin-bottom:24px;font-size:.82rem;color:var(--mut)}
+.prog span{display:flex;align-items:center;gap:8px}.prog b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-size:.75rem;transition:background .4s,color .4s,border-color .4s}
+.prog .on{color:var(--txt)}.prog .on b{background:var(--grad);color:#07061a;border-color:transparent}
+.prog i{flex:1;height:1px;background:var(--line);position:relative;overflow:hidden}.prog i:after{content:"";position:absolute;inset:0;background:var(--grad);transform:scaleX(var(--p,0));transform-origin:left;transition:transform .6s}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(20px,3vw,32px)}
+.panel h2{font-size:1.25rem;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.fl{display:flex;flex-direction:column;gap:6px}.fl.full{grid-column:1/-1}
+.fl label{font-size:.78rem;color:var(--mut)}
+.fl input,.fl select{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--txt);font:inherit;outline:none;transition:border-color .3s,box-shadow .3s}
+.fl input:focus,.fl select:focus{border-color:var(--v);box-shadow:0 0 0 4px rgba(124,92,255,.15)}
+.fl input.err{border-color:#f87171}
+.fl .msg{font-size:.72rem;color:#f87171;min-height:1em}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:20px}
+.tabs button{padding:14px 8px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--txt);font:600 .88rem Sora;cursor:pointer;transition:border-color .3s,background .3s;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tabs button small{font-weight:400;color:var(--ok);font-size:.68rem}
+.tabs button.on{border-color:var(--v);background:rgba(124,92,255,.14)}
+.pane{display:none}.pane.on{display:block;animation:in .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.cardv{perspective:1000px;margin-bottom:20px;max-width:340px}
+.cardv .in{position:relative;aspect-ratio:1.586;transition:transform .8s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.cardv.flip .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:18px;padding:20px;backface-visibility:hidden;background:linear-gradient(135deg,#3b2bb5,#0e7490);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 20px 40px -20px rgba(0,0,0,.7);overflow:hidden}
+.face:before{content:"";position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.08);right:-60px;top:-60px}
+.face .chipc{width:42px;height:32px;border-radius:7px;background:linear-gradient(135deg,#f5d77a,#c9a227)}
+.face .num{font-size:1.15rem;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.face .row{display:flex;justify-content:space-between;font-size:.72rem;text-transform:uppercase;opacity:.9}
+.back{transform:rotateY(180deg);justify-content:center}
+.back .strip{position:absolute;left:0;right:0;top:24px;height:40px;background:#111}
+.back .cvv{align-self:flex-end;background:#fff;color:#111;padding:6px 12px;border-radius:6px;font-weight:600;margin-top:30px}
+.pix{display:grid;grid-template-columns:170px minmax(0,1fr);gap:20px;align-items:center}
+.qr{width:170px;height:170px;background:#fff;border-radius:14px;padding:10px}
+.copy{display:flex;gap:8px;margin-top:12px}.copy input{flex:1;min-width:0;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--mut);font:inherit;font-size:.78rem}
+.copy button{border:0;border-radius:10px;padding:0 14px;background:var(--txt);color:var(--bg);font:600 .8rem Sora;cursor:pointer}
+.timer{color:var(--c);font-variant-numeric:tabular-nums}
+.bump{margin-top:20px;border:1.5px dashed rgba(34,211,238,.5);border-radius:18px;padding:18px;display:flex;gap:14px;cursor:pointer;background:rgba(34,211,238,.05);transition:background .3s,border-color .3s}
+.bump.on{background:rgba(34,211,238,.12);border-style:solid}
+.bump input{margin-top:4px;width:20px;height:20px;accent-color:var(--c);flex:none}
+.bump b{color:var(--c)}
+.nav-b{display:flex;gap:10px;margin-top:22px}
+.sum{position:sticky;top:20px}
+.prod{display:flex;gap:14px;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.prod i{flex:none;width:64px;height:64px;border-radius:16px;background:var(--grad);display:grid;place-items:center;font-style:normal;font-weight:800;color:#07061a;font-size:1.5rem}
+.lines{display:grid;gap:10px;padding:18px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.lines div{display:flex;justify-content:space-between;gap:12px}.lines span{color:var(--mut)}
+.lines .bl{display:none}.lines .bl.on{display:flex;animation:in .4s}
+.tot{display:flex;justify-content:space-between;align-items:baseline;padding-top:18px}
+.tot b{font-size:1.7rem;letter-spacing:-.03em}
+.cup{display:flex;gap:8px;margin-top:16px}.cup input{flex:1;min-width:0;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--txt);font:inherit;font-size:.85rem}
+.cup button{border:1px solid var(--line);background:none;color:var(--txt);border-radius:10px;padding:0 14px;cursor:pointer;font:600 .8rem Sora}
+.seals{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:20px;font-size:.74rem;color:var(--mut)}
+.done{text-align:center;padding:30px 10px}
+.done .ck{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;background:rgba(52,211,153,.12);display:grid;place-items:center}
+.done path{stroke-dasharray:40;stroke-dashoffset:40;animation:ck .7s .2s ease forwards}
+@keyframes ck{to{stroke-dashoffset:0}}
+@media (max-width:900px){.co{grid-template-columns:minmax(0,1fr)}.sum{position:static;order:-1}}
+@media (max-width:560px){.grid,.pix{grid-template-columns:minmax(0,1fr)}.qr{margin:0 auto}.tabs button{font-size:.8rem}}
+</style>
+</head>
+<body>
+<div class="wrap top"><a href="index.html" class="logo"><i>E</i>Método Escala</a><span class="secure"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2"/></svg>Pagamento<span class="t">&nbsp;100%</span>&nbsp;seguro</span></div>
+<main class="wrap co">
+ <section>
+  <div class="prog" id="prog"><span class="on"><b>1</b>Seus dados</span><i></i><span><b>2</b>Pagamento</span><i></i><span><b>3</b>Acesso</span></div>
+  <div class="panel" id="s1">
+   <h2>Para onde enviamos o seu acesso?</h2>
+   <div class="grid">
+    <div class="fl full"><label for="nome">Nome completo</label><input id="nome" autocomplete="name"><span class="msg"></span></div>
+    <div class="fl full"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email"><span class="msg"></span></div>
+    <div class="fl"><label for="cpf">CPF</label><input id="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"><span class="msg"></span></div>
+    <div class="fl"><label for="tel">WhatsApp</label><input id="tel" inputmode="tel" maxlength="15" placeholder="(00) 00000-0000"><span class="msg"></span></div>
+   </div>
+   <div class="nav-b"><button class="btn btn-g" style="flex:1" id="go2">Continuar para o pagamento →</button></div>
+  </div>
+  <div class="panel" id="s2" hidden>
+   <h2>Como você prefere pagar?</h2>
+   <div class="tabs"><button class="on" data-p="pix">Pix<small>-5% à vista</small></button><button data-p="card">Cartão<small>até 12x</small></button><button data-p="boleto">Boleto<small>1 a 2 dias</small></button></div>
+   <div class="pane on" id="p-pix">
+    <div class="pix"><svg class="qr" id="qr" viewBox="0 0 29 29" shape-rendering="crispEdges"></svg>
+     <div><p>Abra o app do seu banco, escolha <b>Pix › Ler QR Code</b> ou use o código copia e cola.</p><div class="copy"><input id="pixcode" readonly value="00020126580014br.gov.bcb.pix0136escala-demo-chave-pix520400005303986540599700"><button id="cp">Copiar</button></div><p style="font-size:.82rem;color:var(--mut);margin-top:12px">O código expira em <span class="timer" id="pt">15:00</span>. Aprovação imediata.</p></div></div>
+   </div>
+   <div class="pane" id="p-card">
+    <div class="cardv" id="cardv"><div class="in"><div class="face"><div style="display:flex;justify-content:space-between;position:relative"><span class="chipc"></span><span id="brand" style="font-weight:700;font-style:italic">VISA</span></div><div class="num" id="vnum">•••• •••• •••• ••••</div><div class="row"><span id="vname">NOME NO CARTÃO</span><span id="vexp">MM/AA</span></div></div><div class="face back"><span class="strip"></span><span class="cvv" id="vcvv">•••</span></div></div></div>
+    <div class="grid">
+     <div class="fl full"><label for="cnum">Número do cartão</label><input id="cnum" inputmode="numeric" maxlength="19" autocomplete="cc-number"></div>
+     <div class="fl full"><label for="cname">Nome impresso no cartão</label><input id="cname" autocomplete="cc-name"></div>
+     <div class="fl"><label for="cexp">Validade</label><input id="cexp" inputmode="numeric" maxlength="5" placeholder="MM/AA" autocomplete="cc-exp"></div>
+     <div class="fl"><label for="ccvv">CVV</label><input id="ccvv" inputmode="numeric" maxlength="4" autocomplete="cc-csc"></div>
+     <div class="fl full"><label for="parc">Parcelas</label><select id="parc"></select></div>
+    </div>
+   </div>
+   <div class="pane" id="p-boleto"><p>O boleto é gerado após a confirmação e enviado para o seu e-mail. A compensação leva de 1 a 2 dias úteis, e o acesso é liberado em seguida.</p></div>
+   <label class="bump" id="bump"><input type="checkbox" id="bumpc"><span><b>Oferta única: Kit Lançamento Express por + R$ 97</b><br><span style="color:var(--mut);font-size:.86rem">Planilha de lançamento, 15 criativos editáveis e roteiro de 7 dias de aquecimento. Só disponível nesta página.</span></span></label>
+   <div class="nav-b"><button class="btn btn-o" id="back">← Voltar</button><button class="btn btn-g" style="flex:1" id="pay">Finalizar compra</button></div>
+  </div>
+  <div class="panel" id="s3" hidden><div class="done"><div class="ck"><svg width="44" height="44" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#34d399" stroke-width="2.4" stroke-linecap="round"/></svg></div><h2>Pedido confirmado!</h2><p style="color:var(--mut)">Enviamos o acesso para <b id="mailok"></b>. Bem-vindo ao Método Escala.</p><a href="index.html" class="btn btn-o" style="margin-top:20px">Voltar ao site</a></div></div>
+ </section>
+ <aside class="panel sum">
+  <div class="prod"><i>E</i><div><b>Método Escala</b><br><small style="color:var(--mut)">Acesso por 12 meses · turma 2026</small></div></div>
+  <div class="lines"><div><span>Programa completo</span><b>R$ 997,00</b></div><div class="bl" id="lb"><span>Kit Lançamento Express</span><b>R$ 97,00</b></div><div class="bl" id="ld"><span>Desconto</span><b style="color:var(--ok)" id="ldv"></b></div></div>
+  <div class="tot"><span>Total</span><b id="tot">R$ 997,00</b></div>
+  <p style="text-align:right;color:var(--mut);font-size:.8rem" id="totp"></p>
+  <div class="cup"><input id="cupom" placeholder="Cupom de desconto"><button id="apl">Aplicar</button></div>
+  <div class="seals"><span>🔒 SSL 256-bit</span><span>✓ Garantia 7 dias</span><span>⚡ Acesso imediato</span></div>
+ </aside>
+</main>
+<footer><div class="wrap"><p>© <span id="y"></span> Método Escala · Pagamento processado por gateway certificado (PCI DSS)</p><p class="previa">Prévia de checkout: os pagamentos são simulados. Na versão final, integra com o gateway escolhido (Mercado Pago, Stripe, Pagar.me, Hotmart, Kiwify…).</p></div></footer>
+<script>
+document.getElementById('y').textContent=new Date().getFullYear();
+const $=id=>document.getElementById(id),BRL=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+let method='pix',bump=false,cupom=0;
+function total(){let t=997+(bump?97:0);t-=cupom;if(method==='pix')t*=.95;return t}
+function render(){const t=total();$('tot').textContent=BRL(t);$('lb').classList.toggle('on',bump);
+ const d=(method==='pix'?(997+(bump?97:0)-cupom)*.05:0)+cupom;$('ld').classList.toggle('on',d>0);$('ldv').textContent='− '+BRL(d);
+ $('totp').textContent=method==='card'?'ou 12x de '+BRL(t*1.0599/12):(method==='pix'?'5% de desconto no Pix':'');
+ const p=$('parc');p.innerHTML=[...Array(12)].map((_,i)=>{const n=i+1,f=n<=1?1:1+.0099*n,v=t*f/n;return `<option>${n}x de ${BRL(v)}${n===1?' (à vista)':''}</option>`}).join('');p.selectedIndex=11}
+/* Máscaras */
+const mask=(el,fn)=>el.addEventListener('input',()=>{el.value=fn(el.value.replace(/\D/g,''));el.classList.remove('err');el.nextElementSibling&&el.nextElementSibling.classList.contains('msg')&&(el.nextElementSibling.textContent='')});
+mask($('cpf'),v=>v.slice(0,11).replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2'));
+mask($('tel'),v=>v.slice(0,11).replace(/(\d{2})(\d)/,'($1) $2').replace(/(\d{5})(\d)/,'$1-$2'));
+mask($('cnum'),v=>v.slice(0,16).replace(/(\d{4})(?=\d)/g,'$1 '));
+mask($('cexp'),v=>v.slice(0,4).replace(/(\d{2})(\d)/,'$1/$2'));
+mask($('ccvv'),v=>v.slice(0,4));
+function cpfOk(c){c=c.replace(/\D/g,'');if(c.length!==11||/^(\d)\1+$/.test(c))return false;let s=0;for(let i=0;i<9;i++)s+=c[i]*(10-i);let d=(s*10)%11%10;if(d!=c[9])return false;s=0;for(let i=0;i<10;i++)s+=c[i]*(11-i);return (s*10)%11%10==c[10]}
+function err(id,m){$(id).classList.add('err');$(id).nextElementSibling.textContent=m;return false}
+/* Visualização do cartão */
+$('cnum').addEventListener('input',e=>{const v=e.target.value;$('vnum').textContent=(v+'•••• •••• •••• ••••'.slice(v.length)).slice(0,19);$('brand').textContent=/^5[1-5]/.test(v)?'MASTERCARD':/^3[47]/.test(v)?'AMEX':/^(4011|4312|4389|5041|6362|6504)/.test(v.replace(/ /g,''))?'ELO':'VISA'});
+$('cname').addEventListener('input',e=>$('vname').textContent=e.target.value.toUpperCase()||'NOME NO CARTÃO');
+$('cexp').addEventListener('input',e=>$('vexp').textContent=e.target.value||'MM/AA');
+$('ccvv').addEventListener('focus',()=>$('cardv').classList.add('flip'));$('ccvv').addEventListener('blur',()=>$('cardv').classList.remove('flip'));
+$('ccvv').addEventListener('input',e=>$('vcvv').textContent=e.target.value||'•••');
+/* Etapas */
+function step(n){['s1','s2','s3'].forEach((s,i)=>$(s).hidden=i!==n-1);const sp=$('prog').querySelectorAll('span'),ln=$('prog').querySelectorAll('i');sp.forEach((s,i)=>s.classList.toggle('on',i<n));ln.forEach((l,i)=>l.style.setProperty('--p',i<n-1?1:0));scrollTo({top:0,behavior:'smooth'})}
+$('go2').onclick=()=>{let ok=true;if($('nome').value.trim().split(' ').length<2)ok=err('nome','Informe nome e sobrenome');if(!/^\S+@\S+\.\S+$/.test($('email').value))ok=err('email','E-mail inválido');if(!cpfOk($('cpf').value))ok=err('cpf','CPF inválido');if($('tel').value.replace(/\D/g,'').length<10)ok=err('tel','WhatsApp inválido');if(ok)step(2)};
+$('back').onclick=()=>step(1);
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');method=b.dataset.p;document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+method));$('pay').textContent=method==='pix'?'Já paguei o Pix':method==='card'?'Pagar com cartão':'Gerar boleto';render()});
+$('bumpc').onchange=e=>{bump=e.target.checked;$('bump').classList.toggle('on',bump);render()};
+$('apl').onclick=()=>{const c=$('cupom').value.trim().toUpperCase();cupom=c==='ESCALA10'?99.7:0;$('cupom').style.borderColor=cupom?'var(--ok)':'#f87171';render()};
+$('cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('pixcode').value);$('cp').textContent='Copiado!';setTimeout(()=>$('cp').textContent='Copiar',1500)};
+$('pay').onclick=()=>{$('pay').textContent='Processando…';$('pay').disabled=true;setTimeout(()=>{$('mailok').textContent=$('email').value;step(3)},1400)};
+/* QR ilustrativo */
+(()=>{let h='<rect width="29" height="29" fill="#fff"/>';let s=7;const r=()=>(s=(s*9301+49297)%233280)/233280;
+ const fin=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#000"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#000"/>`;
+ for(let y=0;y<29;y++)for(let x=0;x<29;x++){if((x<8&&y<8)||(x>20&&y<8)||(x<8&&y>20))continue;if(r()>.52)h+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#000"/>`}
+ $('qr').innerHTML=h+fin(0,0)+fin(22,0)+fin(0,22)})();
+/* Contagem do Pix */
+(()=>{let s=900;setInterval(()=>{s=Math.max(0,s-1);$('pt').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000)})();
+render();
+</script>
+</body>
+</html>
